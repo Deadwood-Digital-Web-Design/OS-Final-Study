@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS Final Search</title>
+<style>
+:root{--bg:#f3efe6;--card:#fffdf8;--ink:#1d2433;--mute:#6b6759;--line:#ded8c8;--acc:#1f3a6e;--accbg:#e7ecf6;--mark:#ffd84d;--ans:#0b6b3f;--ansbg:#e3f3ea;--bad:#b3261e;--hi:#b4531a;--hibg:#fbe9d9;--head:#1f3a6e;--serif:Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1c2029;--ink:#ecebe4;--mute:#a29f92;--line:#2d3240;--acc:#8fb0ff;--accbg:#232c47;--mark:#7a6512;--ans:#6fd8a0;--ansbg:#153325;--bad:#ff8a80;--hi:#f0a56b;--hibg:#3a2a1c;--head:#0d1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.3rem;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:.9rem;margin-bottom:14px}
+.sbox{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:5}
+#q{width:100%;font-size:1.15rem;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+#q:focus{border-color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#count{color:var(--mute);font-size:.85rem;margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card.best{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tag{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--accbg);color:var(--acc);margin-right:6px}
+.tag.qa{background:var(--ansbg);color:var(--ans)}
+.src{color:var(--mute);font-size:.8rem}
+.qq{margin:8px 0 6px;color:var(--ink)}
+.aa{font-weight:700;color:var(--ans);background:var(--ansbg);padding:8px 12px;border-radius:8px;margin:6px 0}
+.kw{font-size:.78rem;color:var(--mute);margin-top:6px}
+.txt{margin:8px 0 0}
+.txt.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.more{background:none;border:none;color:var(--acc);cursor:pointer;padding:4px 0;font-size:.85rem}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.ex{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#showmore{display:block;margin:14px auto;padding:10px 20px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs{display:flex;gap:6px;margin:6px 0 4px}
+.tab{border:none;background:none;color:var(--mute);font-size:1rem;padding:8px 14px;border-bottom:3px solid transparent;cursor:pointer}
+.tab.on{color:var(--acc);border-color:var(--acc);font-weight:700}
+.calc .steps{font-size:.88rem;color:var(--mute);margin-top:6px}
+.calc .steps div{padding:1px 0}
+.card.calc{border-color:var(--ans)}
+details.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:10px 14px}
+details.tool summary{cursor:pointer}
+.tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tf label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mute);gap:3px}
+.tf input,.tf select{font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cask{width:100%;font-size:1.1rem;padding:13px 15px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.cask:focus{border-color:var(--acc)}
+.lbl{display:inline-block;margin-top:8px;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--accbg);color:var(--acc)}
+.hint{color:var(--mute);font-size:.85rem;margin:8px 0}
+[hidden]{display:none!important}
+.card.ai{border-color:var(--acc);background:var(--accbg)}
+.conf{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.conf.strong{background:var(--ans);color:var(--bg);border-color:var(--ans)}
+.conf.weak{color:var(--bad)}
+.aiout{white-space:pre-wrap;margin-top:10px;padding:10px 12px;background:var(--card);border-radius:8px;font-size:.93rem}
+.aiout:empty{display:none}
+.aihead{font-size:.78rem;color:var(--mute);margin-top:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.hdr{background:var(--head);color:#f6f2e8;border-radius:0 0 16px 16px;margin:0 -16px 6px;padding:22px 22px 16px;border-bottom:4px solid var(--hi)}
+.hdr .kick{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#f1c9a4;font-weight:700}
+.hdr h1{font-family:var(--serif);font-size:1.7rem;margin:4px 0 4px;color:#fff;letter-spacing:.01em}
+.hdr .sub{color:#d5d9e6;margin:0;font-size:.9rem}
+.hdr .cd{display:inline-block;margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:.82rem;font-weight:600;color:#fff}
+.hdr .cd b{color:#ffd9b3}
+.tabs{border-bottom:2px solid var(--line);margin:14px 0 4px;gap:0}
+.tab{font-family:var(--serif);font-size:1.05rem;margin-bottom:-2px;padding:8px 18px}
+.tab.on{color:var(--head);border-color:var(--hi)}
+@media(prefers-color-scheme:dark){.tab.on{color:var(--acc)}}
+#q{font-family:var(--serif);border-radius:10px;border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+#q:focus{border-color:var(--hi);box-shadow:0 2px 0 var(--hi)}
+.chip{border-radius:8px;font-weight:600}
+.chip.on{background:var(--head);border-color:var(--head);color:#fff}
+@media(prefers-color-scheme:dark){.chip.on{background:var(--acc);border-color:var(--acc);color:#0d1220}}
+.card{border-radius:10px;border-left:5px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.card.best{border-color:var(--line);border-left-color:var(--hi);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.card.ai{background:var(--accbg);border-color:var(--line);border-left-color:var(--acc)}
+.card.calc{border-color:var(--line);border-left-color:var(--ans)}
+.tag{border-radius:4px;background:var(--hibg);color:var(--hi);font-weight:700}
+.tag.qa{background:var(--ansbg);color:var(--ans)}
+.qq{font-family:var(--serif);font-size:1.02rem}
+.aa{font-family:var(--serif);font-size:1.05rem;border-left:4px solid var(--ans);border-radius:4px 8px 8px 4px;padding:9px 14px}
+.aa::before{content:"ANSWER";display:block;font:700 .66rem system-ui,sans-serif;letter-spacing:.12em;color:var(--ans);opacity:.85;margin-bottom:2px}
+mark{background:var(--mark);border-radius:2px;padding:0 2px}
+.empty .ex .chip{font-weight:500}
+#pSearch .sbox{border-bottom:1px solid var(--line)}
+.sec{font-family:var(--serif);font-size:1rem;color:var(--head);margin:22px 0 -4px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+@media(prefers-color-scheme:dark){.sec{color:var(--acc)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr"><div class="kick">Final exam study guide</div><h1>Computer Operating Systems</h1><div class="sub">Open book. Type a question, a term, or a piece of an answer. Press / to jump to the search box.</div><span class="cd" id="cd"></span></div>
+<div class="tabs"><button class="tab on" data-p="s">Search</button><button class="tab" data-p="c">Calculator</button></div>
+<div id="pSearch">
+<div class="sbox">
+<input id="q" type="search" placeholder="Search, or pick Key facts / Textbook notes below to browse everything" autocomplete="off" autofocus>
+<div class="chips" id="chips">
+<button class="chip on" data-f="all">All</button>
+<button class="chip" data-f="qa">Quiz answers</button>
+<button class="chip" data-f="fact">Key facts</button>
+<button class="chip" data-f="note">Textbook notes</button>
+<button class="chip on" id="aitoggle">AI overview: on</button>
+<span id="count"></span>
+</div>
+</div>
+<div id="out"><div class="empty">Loading...</div></div>
+<button id="showmore" hidden>Show more</button>
+</div>
+<div id="pCalc" hidden>
+<input class="cask" id="cask" type="search" placeholder="Ask a calculation, e.g. 2 GHz clock, 64-bit bus, bytes per second" autocomplete="off">
+<div class="hint">Type a question in your own words. If it looks like a calculation, the answer shows here (and at the top of Search too). Or use a tool below.</div>
+<div id="cans"></div>
+<div id="tools"></div>
+</div>
+</div>
+<script src="calc.js"></script>
+<script>
+(function(){
+var STOP=new Set("a an the is are was were be been of to in on for and or what which who whom when where how does do did can could you your that this these those with as at by it its from following about tell me please used use type into than then there their they them also not".split(" "));
+var SYN={cpu:["processor"],processor:["cpu"],ram:["memory"],memory:["ram"],vm:["virtual machine"],hypervisor:["vmm"],harddrive:["disk"],hdd:["disk","hard drive"],ssd:["solid state"],nic:["network card","network adapter"],gui:["graphical"],cli:["command line"],os:["operating system"],"2":[],iaas:["infrastructure"],paas:["platform"],saas:["software service"],ad:["active directory"],ntfs:["file system"],dma:["direct memory access"],uefi:["bios"],bios:["uefi","firmware"]};
+function stem(w){if(w.length>4&&w.slice(-3)==="ies")return w.slice(0,-3)+"y";if(w.length>5&&w.slice(-3)==="ing")w=w.slice(0,-3);else if(w.length>4&&w.slice(-2)==="ed")w=w.slice(0,-2);else if(w.length>3&&/(s|x|ch|sh)es$/.test(w))w=w.slice(0,-2);else if(w.length>3&&w.slice(-1)==="s"&&w.slice(-2)!=="ss")w=w.slice(0,-1);return w;}
+function toks(s,keepStop){var m=s.toLowerCase().match(/[a-z0-9]+/g)||[];var o=[];for(var i=0;i<m.length;i++){if(!keepStop&&STOP.has(m[i]))continue;o.push(stem(m[i]));}return o;}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ed(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i],mn=i;for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j];}if(mn>max)return max+1;p=c;}return p[b.length];}
+var docs=[],post=new Map(),vocab=[],N=0,avg=1,FIELDS={qa:{q:2,a:3,k:2.5,s:.5},def:{q:2.5,a:3,k:2.5,s:.5},fact:{x:2,s:.6},note:{x:1,s:.8}};
+function build(data){
+ docs=data;var tot=0;
+ docs.forEach(function(d,i){var f=FIELDS[d.t],tf=new Map(),len=0,all="";
+  for(var k in f){var v=d[k];if(!v)continue;all+=" "+v;toks(v).forEach(function(t){tf.set(t,(tf.get(t)||0)+f[k]);len+=f[k];});}
+  d._len=len||1;d._low=all.toLowerCase();tot+=d._len;
+  tf.forEach(function(w,t){var a=post.get(t);if(!a){a=[];post.set(t,a);}a.push([i,w]);});
+ });
+ N=docs.length;avg=tot/N;vocab=Array.from(post.keys());
+}
+function idf(t){var df=post.get(t).length;return Math.log(1+(N-df+.5)/(df+.5));}
+var K1=1.4,B=.6;
+function expand(t,raw){
+ var c=new Map();
+ if(post.has(t))c.set(t,1);
+ (SYN[raw]||[]).forEach(function(s){toks(s).forEach(function(x){if(post.has(x)&&!c.has(x))c.set(x,.7);});});
+ if(t.length>=3){var n=0;for(var i=0;i<vocab.length&&n<10;i++){var v=vocab[i];if(v!==t&&v.indexOf(t)===0&&v.length-t.length<=6&&!c.has(v)){c.set(v,.6);n++;}}}
+ if(!c.has(t)&&t.length>=4){var mx=t.length>=6?2:1,best=[];for(var j=0;j<vocab.length;j++){var d=ed(t,vocab[j],mx);if(d<=mx)best.push([d,vocab[j]]);}best.sort(function(a,b){return a[0]-b[0];});best.slice(0,4).forEach(function(b){c.set(b[1],b[0]===1?.55:.4);});}
+ return c;
+}
+function search(q){
+ var raw=(q.toLowerCase().match(/[a-z0-9]+/g)||[]);
+ var terms=[];raw.forEach(function(r){if(!STOP.has(r))terms.push([stem(r),r]);});
+ if(!terms.length)raw.forEach(function(r){terms.push([stem(r),r]);});
+ if(!terms.length)return {res:[],hl:new Set()};
+ var score=new Float64Array(docs.length),cov=new Uint8Array(docs.length),hl=new Set();
+ terms.forEach(function(tr){
+  var cand=expand(tr[0],tr[1]);if(!cand.size)return;
+  var best=new Map();
+  cand.forEach(function(w,t){hl.add(t);var I=idf(t);post.get(t).forEach(function(p){var d=docs[p[0]],tf=p[1];var s=w*I*tf*(K1+1)/(tf+K1*(1-B+B*d._len/avg));if(!best.has(p[0])||best.get(p[0])<s)best.set(p[0],s);});});
+  best.forEach(function(s,i){score[i]+=s;cov[i]++;});
+ });
+ var qn=raw.filter(function(r){return !STOP.has(r);}).join(" "),res=[];
+ for(var i=0;i<docs.length;i++){if(!score[i])continue;var s=score[i]*(.35+.65*cov[i]/terms.length);
+  if(qn.length>3&&docs[i]._low.indexOf(qn)>=0)s*=1.6;
+  if(docs[i].t==="qa"||docs[i].t==="def")s*=1.12;
+  res.push([i,s]);}
+ res.sort(function(a,b){return b[1]-a[1];});
+ return {res:res,hl:hl};
+}
+function hi(text,hl){return esc(text).replace(/[A-Za-z0-9]+/g,function(w){return hl.has(stem(w.toLowerCase()))&&!STOP.has(w.toLowerCase())?"<mark>"+w+"</mark>":w;});}
+var LABEL={qa:"Quiz answer",def:"Definition",fact:"Key fact",note:"Textbook"};
+function card(d,hl,best){
+ var h='<div class="card'+(best?' best':'')+'"><span class="tag '+(d.t==="qa"||d.t==="def"?"qa":"")+'">'+LABEL[d.t]+'</span>'+(best?'<span class="tag">Best match</span>':'')+'<span class="src">'+esc(d.s)+'</span>';
+ if(d.t==="qa"||d.t==="def"){h+='<div class="qq">'+hi(d.q,hl)+'</div><div class="aa">'+hi(d.a,hl)+'</div><div class="kw">Keywords: '+hi(d.k||"",hl)+'</div>';}
+ else{var long=d.x.length>380;h+='<div class="txt'+(long?' clamp':'')+'">'+hi(d.x,hl)+'</div>'+(long?'<button class="more">Show full text</button>':'');}
+ return h+'</div>';
+}
+var out=document.getElementById("out"),qi=document.getElementById("q"),cnt=document.getElementById("count"),more=document.getElementById("showmore"),filt="all",shown=20,last=null;
+function render(){
+ var q=qi.value.trim();
+ if(!q&&filt!=="all"){var bl=[];docs.forEach(function(d,i){if(filt==="qa"?(d.t==="qa"||d.t==="def"):d.t===filt)bl.push(i);});
+  cnt.textContent=bl.length+" items. Type to narrow.";var hb="",ps=null,hs=new Set();
+  bl.slice(0,shown).forEach(function(i){var d=docs[i];if(d.s!==ps){hb+='<h2 class="sec">'+esc(d.s)+'</h2>';ps=d.s;}hb+=card(d,hs,false);});
+  out.innerHTML=hb;more.hidden=bl.length<=shown;more.textContent="Show more ("+(bl.length-shown)+" left)";return;}
+ if(!q){out.innerHTML='<div class="empty">Search anything from the quizzes or the textbook notes.<div class="ex">'+["domain local","what is a hypervisor","mknod","port-mapped I/O","GPT vs MBR","bridged vs NAT"].map(function(e){return '<button class="chip ex-b">'+e+'</button>';}).join("")+'</div></div>';cnt.textContent=docs.length+" entries";more.hidden=true;return;}
+ var r=search(q);last=r;var cr=window.CALC?CALC.ask(q):null;var pre=cr?CALC.render(cr,"best"):"";
+ var list=r.res.filter(function(x){return filt==="all"||docs[x[0]].t===filt||(filt==="qa"&&docs[x[0]].t==="def");});
+ cnt.textContent=list.length+" result"+(list.length===1?"":"s");
+ if(!list.length){out.innerHTML=pre||'<div class="empty">Nothing close. Try fewer words or another way to say it.</div>';more.hidden=true;return;}
+ var useAI=!!sampleFn&&!aiOff&&!aiDenied&&(!cr||q.split(/\s+/).length>=12)&&!aiFail[q];var kq=useAI?null:quick(q,list,r.hl);var aiCard=useAI?'<div class="card ai"><span class="tag">AI overview</span><div class="aiout" id="aiout"></div><div class="aihead">Written by Claude from your top matches below. Check the entries before you rely on it.</div></div>':"";var h=pre+(useAI?aiCard:"")+(kq?quickCard(kq,r.hl):"");list.slice(0,shown).forEach(function(x,i){h+=card(docs[x[0]],r.hl,i===0&&!pre);});
+ out.innerHTML=h;if(useAI)runAI(q,list);more.hidden=list.length<=shown;more.textContent="Show more ("+(list.length-shown)+" left)";
+}
+
+var sampleFn=null,aiReq=0;
+function normA(s){return s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function sentences(t){return t.split(/(?<=[.!?;])\s+(?=[A-Z0-9(])/);}
+function quick(q,list,hl){
+ if(!list.length)return null;
+ var top=list.slice(0,10),best=top[0][1];
+ var qs=toks(q),qset=new Set(qs);
+ var defn=/^\s*(what|what's|define|explain|how|describe|difference|why|tell me about)\b/i.test(q)&&!/^\s*what\s+(command|tool|program|file|folder|directory|protocol|feature|type|technology|component)\b/i.test(q);
+ var qa=top.filter(function(x){var t=docs[x[0]].t;return t==="qa"||t==="def";});
+ var bs=null;
+ top.slice(0,6).forEach(function(x){var d=docs[x[0]];if(d.t==="qa"||d.t==="def")return;sentences(d.x).forEach(function(se){var st=toks(se),h=0,seen={};st.forEach(function(w){if(qset.has(w)&&!seen[w]){seen[w]=1;h++;}});var sc=h+x[1]/1000;if(!bs||sc>bs.sc)bs={sc:sc,h:h,t:se,d:d};});});
+ var useSent=false;
+ if(!qa.length||qa[0][1]<0.5*best)useSent=true;
+ else if(defn&&docs[qa[0][0]].t!=="def"&&bs&&bs.h>=Math.min(2,qset.size))useSent=true;
+ if(useSent){
+  if(!bs||bs.h<1)return null;
+  return{a:bs.t.length>320?bs.t.slice(0,317)+"...":bs.t,lvl:(bs.h>=3||(bs.h>=2&&qset.size<=2))?1:0,conf:(bs.h>=3||(bs.h>=2&&qset.size<=2))?"Possible":"Weak match",based:"Best matching sentence from: "+bs.d.s};
+ }
+ var g={},order=[];
+ qa.forEach(function(x){var d=docs[x[0]],k=normA(d.a);if(!g[k]){g[k]={s:0,n:0,d:d};order.push(k);}g[k].s+=x[1];g[k].n++;});
+ order.sort(function(a,b){return g[b].s-g[a].s;});
+ var A=g[order[0]],B=order[1]?g[order[1]]:null,top1=qa[0][1];
+ var lvl=top1>=25?2:top1>=12?1:0;
+ if(B&&B.s>0.8*A.s&&lvl>0)lvl--;
+ var based="Closest entry: “"+A.d.q+"” ("+A.d.s+")"+(A.n>1?" and "+(A.n-1)+" other entr"+(A.n>2?"ies":"y")+" with the same answer":"");
+ if(B&&B.s>=0.5*A.s)based+=". Other possibility: "+B.d.a;
+ return{a:(A.d.t==="def"?A.d.q+": ":"")+A.d.a,lvl:lvl,conf:["Weak match","Possible","Strong match"][lvl],based:based};
+}
+function quickCard(k,hl){
+ return '<div class="card ai"><span class="tag">Possible answer</span><span class="tag conf '+(k.lvl===2?"strong":k.lvl===0?"weak":"")+'">'+k.conf+'</span><div class="aa">'+hi(k.a,hl)+'</div><div class="kw">'+esc(k.based)+'</div>'
+  +'<div class="aihead">Auto-picked from your guide by keyword match. Check the cards below before you trust it.</div>'
+  +'</div>';
+}
+var aiCache={},aiBusy={},aiFail={},curQ="",aiTimer=null,aiOff=false,aiDenied=false,aiPause=0;
+try{aiOff=localStorage.getItem("osAiOff")==="1";}catch(e){}
+function aiEl(){return document.getElementById("aiout");}
+function setAI(q,t){if(curQ!==q)return;var e=aiEl();if(e)e.textContent=t;}
+function runAI(q,list){
+ curQ=q;clearTimeout(aiTimer);
+ var el=aiEl();if(!el)return;
+ if(aiCache[q]!=null){el.textContent=aiCache[q];return;}
+ el.textContent="Thinking...";
+ if(aiBusy[q])return;
+ aiTimer=setTimeout(function(){
+  if(curQ!==q)return;
+  if(Date.now()<aiPause){aiFail[q]=1;render();return;}
+  var ctx=list.slice(0,8).map(function(x,i){var d=docs[x[0]];return "["+(i+1)+"] ("+d.s+") "+((d.t==="qa"||d.t==="def")?"Q: "+d.q+" | A: "+d.a:d.x.slice(0,600));}).join("\n");
+  var prompt="You write the short AI overview shown at the top of a search page for a student taking an open-book Computer Operating Systems final. Their search: \""+q+"\"\n\nStudy material entries, most relevant first:\n"+ctx+"\n\nWrite the overview in 2 to 4 sentences. Lead with the direct answer. Cite the entries you used like [2]. If the entries don't cover it, say so in a few words, then give a line starting with 'From general knowledge:' with your best answer. If the search is a quiz question with options missing, answer it directly. Plain text only: no headings, no bullets, no markdown.";
+  aiBusy[q]=1;
+  sampleFn(prompt,{onText:function(o){setAI(q,o.text);}}).then(function(r){delete aiBusy[q];aiCache[q]=r.text;setAI(q,r.text);}).catch(function(e){delete aiBusy[q];
+   if(e&&e.code==="not_granted")aiDenied=true;else if(e&&e.code==="rate_limited")aiPause=Date.now()+60000;
+   aiFail[q]=1;if(curQ===q)render();});
+ },800);
+}
+if(window.claude&&window.claude.use){window.claude.use("sample").then(function(f){if(f){sampleFn=f;if(qi.value.trim())render();}}).catch(function(){});}
+var tg=document.getElementById("aitoggle");function tgUp(){tg.textContent="AI overview: "+(aiOff?"off":"on");tg.classList.toggle("on",!aiOff);}tgUp();
+tg.addEventListener("click",function(){aiOff=!aiOff;try{localStorage.setItem("osAiOff",aiOff?"1":"0");}catch(e){}tgUp();render();});
+var tm;qi.addEventListener("input",function(){shown=20;clearTimeout(tm);tm=setTimeout(render,120);});
+document.getElementById("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b||!b.dataset.f)return;filt=b.dataset.f;shown=20;[].forEach.call(document.querySelectorAll("#chips .chip"),function(c){c.classList.toggle("on",c===b);});render();});
+more.addEventListener("click",function(){shown+=40;render();});
+out.addEventListener("click",function(e){var t=e.target;if(t.classList.contains("more")){var p=t.previousElementSibling;p.classList.toggle("clamp");t.textContent=p.classList.contains("clamp")?"Show full text":"Show less";}if(t.classList.contains("ex-b")){qi.value=t.textContent;render();}});
+document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement!==qi&&document.activeElement!==cask&&!pS.hidden){e.preventDefault();qi.focus();qi.select();}if(e.key==="Escape"){qi.value="";render();qi.focus();}});
+
+var pS=document.getElementById("pSearch"),pC=document.getElementById("pCalc"),cask=document.getElementById("cask"),cans=document.getElementById("cans");
+if(window.CALC)CALC.mount(document.getElementById("tools"));
+document.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;[].forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("on",x===b);});var c=b.dataset.p==="c";pS.hidden=c;pC.hidden=!c;(c?cask:qi).focus();});
+cask.addEventListener("input",function(){var v=cask.value.trim();if(!v){cans.innerHTML="";return;}var r=CALC.ask(v);cans.innerHTML=r?CALC.render(r,"best"):'<div class="hint">No calculation recognized yet. Include the numbers with units (for example 120 volts, 10 amps, 2 GHz, 64-bit, hex FF), or use a tool below.</div>';});
+fetch("data.json").then(function(r){return r.json();}).then(function(d){build(d);render();}).catch(function(){out.innerHTML='<div class="empty">Could not load the data file.</div>';});
+})();
+(function(){var el=document.getElementById("cd");if(!el)return;var d=new Date(2026,11,9),n=new Date();n.setHours(0,0,0,0);var k=Math.round((d-n)/864e5);
+el.innerHTML=k>1?"Final exam: <b>Wed Dec 9</b> &middot; "+k+" days left":k===1?"Final exam <b>tomorrow</b>, Wed Dec 9":k===0?"Final exam is <b>today</b>. Good luck.":"Final exam: Dec 9";})();
+</script>
+</body>
+</html>
