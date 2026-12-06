@@ -115,6 +115,7 @@ mark{background:var(--mark);border-radius:2px;padding:0 2px}
 <button class="chip" data-f="qa">Quiz answers</button>
 <button class="chip" data-f="fact">Key facts</button>
 <button class="chip" data-f="note">Textbook notes</button>
+<button class="chip" id="aichip" type="button" aria-pressed="false">AI</button>
 <span id="count"></span>
 </div>
 </div>
@@ -202,6 +203,23 @@ function render(){
 }
 
 var sampleFn=null,aiReq=0;
+function apiSample(prompt,opts){
+ var key="";try{key=localStorage.getItem("osApiKey")||"";}catch(e){}
+ if(!key){key=(window.prompt("Paste your Anthropic API key (saved only in this browser):")||"").trim();if(!key){var er=new Error("no key");er.code="not_granted";return Promise.reject(er);}try{localStorage.setItem("osApiKey",key);}catch(e){}}
+ var model=(opts&&opts.modelTier==="complex")?"claude-opus-5-5":"claude-sonnet-5-5";
+ return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:model,max_tokens:900,stream:true,messages:[{role:"user",content:prompt}]})}).then(function(r){
+  if(r.status===401||r.status===403){try{localStorage.removeItem("osApiKey");}catch(e){}var e1=new Error("bad key");e1.code="not_granted";throw e1;}
+  if(r.status===429){var e2=new Error("rate");e2.code="rate_limited";throw e2;}
+  if(!r.ok){throw new Error("HTTP "+r.status);}
+  var rd=r.body.getReader(),dec=new TextDecoder(),buf="",text="";
+  function pump(){return rd.read().then(function(x){
+   if(x.done)return {text:text};
+   buf+=dec.decode(x.value,{stream:true});var lines=buf.split("\n");buf=lines.pop();
+   lines.forEach(function(l){if(l.indexOf("data:")!==0)return;try{var j=JSON.parse(l.slice(5));if(j.type==="content_block_delta"&&j.delta&&j.delta.text){text+=j.delta.text;if(opts&&opts.onText)opts.onText({text:text});}}catch(e){}});
+   return pump();});}
+  return pump();});
+}
+
 function normA(s){return s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function sentences(t){return t.split(/(?<=[.!?;])\s+(?=[A-Z0-9(])/);}
 function quick(q,list,hl){
@@ -300,13 +318,14 @@ function runAI(q,list){
  },700);
 }
 if(window.claude&&window.claude.use){window.claude.use("sample").then(function(f){if(f){sampleFn=f;if(qi.value.trim())render();}}).catch(function(){});}
+else{sampleFn=apiSample;}
 
 (function(){var el=document.getElementById("cd");if(!el)return;var d=new Date(2026,11,9),n=new Date();n.setHours(0,0,0,0);var k=Math.round((d-n)/864e5);
 var base=k>1?"Final exam: <b>Wed Dec 9</b> &middot; "+k+" days left":k===1?"Final exam <b>tomorrow</b>, Wed Dec 9":k===0?"Final exam is <b>today</b>. Good luck.":"Final exam: Dec 9";
 el.setAttribute("role","button");el.tabIndex=0;el.style.cursor="pointer";
-function up(){el.innerHTML=base;el.classList.toggle("on",!aiOff);el.setAttribute("aria-pressed",aiOff?"false":"true");}
+var ac=document.getElementById("aichip");function up(){el.innerHTML=base;el.classList.toggle("on",!aiOff);el.setAttribute("aria-pressed",aiOff?"false":"true");if(ac){ac.classList.toggle("on",!aiOff);ac.setAttribute("aria-pressed",aiOff?"false":"true");}}
 function tog(){aiOff=!aiOff;aiDenied=false;aiCache={};try{localStorage.setItem("osAiOn",aiOff?"0":"1");}catch(e){}up();render();}
-el.addEventListener("click",tog);el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tog();}});up();})();
+el.addEventListener("click",tog);if(ac)ac.addEventListener("click",tog);el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tog();}});up();})();
 function grow(){qi.style.height="auto";qi.style.height=Math.min(qi.scrollHeight+2,220)+"px";document.getElementById("qclr").hidden=!qi.value;}
 var tm;qi.addEventListener("input",function(){grow();shown=20;clearTimeout(tm);tm=setTimeout(render,120);});
 qi.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();render();}});
